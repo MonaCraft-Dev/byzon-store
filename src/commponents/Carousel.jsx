@@ -2,12 +2,12 @@ import React from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import { getData } from "../context/DataContext";
+import { useData } from "../context/useData";
 import { useNavigate } from "react-router-dom";
 export default function SimpleSlider() {
   const navigat = useNavigate();
 
-  const { Data } = getData();
+  const { Data, loading, error } = useData();
   var settings = {
     dots: true,
     infinite: true,
@@ -17,11 +17,23 @@ export default function SimpleSlider() {
     
   };
 
+  if (loading) {
+    return <p className="my-20 text-center" role="status">Loading featured products...</p>;
+  }
+
+  if (error || Data.length === 0) {
+    return (
+      <p className="my-20 text-center" role="alert">
+        Featured products are temporarily unavailable.
+      </p>
+    );
+  }
+
   return (
     <Slider {...settings} className="">
-      {Data.slice(0, 5).map((item, id) => {
+      {Data.slice(0, 5).map((item) => {
         return (
-          <div key={id}>
+          <div key={item.id}>
             <div className="w-full min-h-[50vh] grid grid-cols-2 gap-4  bg-gradient-to-br from-purple-500 via-purple-600 to-purple-700">
               <div className="w-full flex justify-center items-center px-5">
                 <div className="">
@@ -43,8 +55,8 @@ export default function SimpleSlider() {
               <div className=" w-[45vw] h-[45vw] cursor-pointer hover:scale-105 md:w-[350px] my-20 mx-[-1pc] md:h-[350px] flex justify-center items-center bg-stone-200 rounded-full shadow-2xl shadow-stone-700 ">
                 <img
                   className="  p-10 "
-                  src={item.images}
-                  alt=""
+                  src={item.thumbnail}
+                  alt={item.title}
                 />
               </div>
             </div>

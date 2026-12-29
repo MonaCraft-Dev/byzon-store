@@ -1,7 +1,6 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { IoCartOutline } from "react-icons/io5";
-import { useCart } from "../context/Cartcontext";
+import { useCart } from "../context/useCart";
 const ProductCard = ({ item }) => {
   const navigate=useNavigate()
   const{addToCart}=useCart()
@@ -11,9 +10,9 @@ const ProductCard = ({ item }) => {
       <img
         onClick={()=>navigate(`/products/${item.id}`)}
         className=" mx-auto"
-        src={item.images}
+        src={item.thumbnail || item.images?.[0]}
         style={{ height: "100px" }}
-        alt=""
+        alt={item.title}
       />
       <div className=" flex justify-center items-center">
         <h1 className=" font-medium">{item.title}</h1>
@@ -24,7 +23,7 @@ const ProductCard = ({ item }) => {
        
         <button onClick={()=>addToCart(item)} className="bg-red-600 rounded-2xl w-32 h-10 flex justify-center items-center text-white ">
           <IoCartOutline className="w-6 h-6" />
-          Add to card
+          Add to cart
         </button>{" "}
       </div>
     </div>

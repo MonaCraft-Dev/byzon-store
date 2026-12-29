@@ -14,7 +14,7 @@ const getpage = (total, current) => {
   }
   return pages;
 };
-const Pagination = ({ dynamicPage, page, pagehandel, lottie }) => {
+const Pagination = ({ dynamicPage, page, pagehandel }) => {
   return (
     <div className=" flex gap-5 my-15  text-2xl font-semibold">
       <button

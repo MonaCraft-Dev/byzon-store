@@ -1,29 +1,24 @@
-🛍️ Byzon | E-commerce Web Application
+# Byzon Store
 
-<p align="center">
-  <a href="https://byzon-store-2kei.vercel.app/">
-    🚀 LIVE DEMO
-  </a>
-</p>Overview
+Byzon is a responsive storefront demo built with React, Vite, Tailwind CSS, and
+the DummyJSON products API. It includes product browsing, search and category
+filters, product details, and a persistent shopping cart.
 
-Byzon is a modern, responsive e-commerce web application built with React.js and Tailwind CSS.
+## Getting started
 
-It allows users to browse products, explore categories, manage their shopping cart, and proceed to checkout through a user-friendly interface.
+1. Install Node.js 20.19+ or 22.12+.
+2. Install dependencies with `npm ci`.
+3. Copy `.env.example` to `.env` and set `VITE_CLERK_PUBLISHABLE_KEY` to your
+   Clerk publishable key.
+4. Start the development server with `npm run dev`.
 
-Features
+Use `npm run lint` to check the source and `npm run build` to create a
+production bundle.
 
-- Fully responsive design
-- Dynamic product listing
-- Product categories and pricing
-- Add to cart and remove from cart
-- Real-time cart total and item counter
-- Checkout page
-- API integration
+## Integrations
 
-Technologies
-
-- React.js
-- Tailwind CSS
-- JavaScript
-- React Hooks
-- REST API
+- Product data is provided by [DummyJSON](https://dummyjson.com/).
+- Sign-in is provided by Clerk and requires a publishable key.
+- The shopping cart is stored in the browser's local storage.
+- Online checkout is not connected; the checkout action is intentionally
+  unavailable until a payment and order service is configured.

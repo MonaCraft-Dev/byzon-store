@@ -1,5 +1,4 @@
-import React from "react";
-import { useCart } from "../context/Cartcontext";
+import { useCart } from "../context/useCart";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { LuNotebookText } from "react-icons/lu";
 import { CiDeliveryTruck } from "react-icons/ci";
@@ -9,11 +8,14 @@ import Lottie from "lottie-react";
 import { useNavigate } from "react-router-dom";
 
 const Cart = () => {
-  const { cartdata, deLetecategory, updateQuntity } = useCart();
+  const { cartdata, removeFromCart, updateQuantity } = useCart();
   const totalprice = cartdata.reduce(
-    (total, item) => total + item.price * item.quntity,
+    (total, item) => total + item.price * item.quantity,
     0
   );
+  const deliveryCharge = 0;
+  const handlingCharge = cartdata.length > 0 ? 5 : 0;
+  const grandTotal = totalprice + deliveryCharge + handlingCharge;
   const Navigation = useNavigate();
 
   return (
@@ -21,48 +23,54 @@ const Cart = () => {
       {cartdata.length > 0 ? (
         <div>
           <h1 className=" text-2xl ml-[7vw] font-bold">
-            My Cart({cartdata.length})
+            My Cart({cartdata.reduce((count, item) => count + item.quantity, 0)})
           </h1>
 
-          {cartdata?.map((item, id) => {
+          {cartdata?.map((item) => {
             return (
-              <div key={id} className="  flex justify-center items-center">
+              <div key={item.id} className="  flex justify-center items-center">
                 <div className=" bg-gray-100  md:w-[88%] grid grid-cols-2 gap-20 justify-center  my-5 mx-2  items-center">
                   <div className=" flex items-center gap-5">
-                    <img className="w-20 h-25" src={item.images} alt="" />
+                    <img
+                      className="w-20 h-25 object-contain"
+                      src={item.thumbnail || item.images?.[0]}
+                      alt={item.title}
+                    />
 
                     <div className="text-lg font-semibold">
                       {" "}
                       <h1 className=" line-clamp-">{item.title}</h1>
-                      <span className=" text-red-500">${item.price}</span>
+                      <span className=" text-red-500">${item.price.toFixed(2)}</span>
                     </div>
                   </div>
                   <div className=" flex justify-around items-center ">
-                    <button className=" bg-red-600 px-3 rounded-sm py-1 font-semibold text-white flex justify-between">
-                      <span
-                        onClick={() =>
-                          updateQuntity(cartdata, item.id, "decrease")
-                        }
+                    <div className=" bg-red-600 px-3 rounded-sm py-1 font-semibold text-white flex items-center justify-between">
+                      <button
+                        type="button"
+                        aria-label={`Decrease ${item.title} quantity`}
+                        onClick={() => updateQuantity(item.id, "decrease")}
                         className="mr-4"
                       >
                         -
-                      </span>
-                      <span>{item.quntity}</span>
-                      <span
-                        onClick={() =>
-                          updateQuntity(cartdata, item.id, "increase")
-                        }
+                      </button>
+                      <span>{item.quantity}</span>
+                      <button
+                        type="button"
+                        aria-label={`Increase ${item.title} quantity`}
+                        onClick={() => updateQuantity(item.id, "increase")}
                         className="ml-4"
                       >
                         +
-                      </span>
-                    </button>
-                    <div
-                      onClick={() => deLetecategory(item.id)}
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${item.title} from cart`}
+                      onClick={() => removeFromCart(item.id)}
                       className="  text-red-600  shadow-xl shadow-gray-200 hover:bg-gray-200 m-auto w-10 h-10 rounded-full p-2 text-center"
                     >
                       <RiDeleteBin6Line size={25} />
-                    </div>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -88,45 +96,10 @@ const Cart = () => {
         </div>
       )}
 
-      {/* delivery info */}
-      <div className=" grid justify-center my-1 items-center md:grid-cols-2 gap-[2vw] md:mx-[5vw] mx-[15vw]">
-        <div className="   bg-gray-100 p-5">
-          <div className=" grid gap-5 ">
-            <h1 className="text-2xl font-semibold">Delivery Info</h1>
-            <div className="  ">
-              <h3>Full Name</h3>
-              <input className="w-full" type="text" />
-            </div>
-            <div>
-              <h3 className="py-1">Address</h3>
-              <input className="w-full" type="text" />
-            </div>
-            <div className="grid grid-cols-2 w-full gap-x-15">
-              <div className="">
-                <h3 className="py-1">State</h3>
-                <input className="w-full" type="text" />
-              </div>
-              <div>
-                <h3 className="py-1">PostCode</h3>
-                <input className="w-full" type="text" />
-              </div>
-              <div>
-                <h3 className="py-1">Country</h3>
-                <input className="w-full" type="text" />
-              </div>
-              <div>
-                <h3 className="py-1">Phone Number</h3>
-                <input className="w-full" type="text" />
-              </div>
-            </div>
-            <div className="  bg-red-600 w-20 py-1 text-center rounded-sm text-amber-50">
-              <button>Submit</button>
-            </div>
-          </div>
-        </div>
-        {/* bill details */}
-        <div className="p-5 shadow-xl ">
-          <h1 className="flex font-bold "> Bill details</h1>
+      {cartdata.length > 0 && (
+        <div className="my-8 w-full max-w-2xl px-4">
+          <div className="rounded-lg p-5 shadow-xl">
+          <h2 className="flex font-bold">Bill details</h2>
           <div className=" grid grid-cols-2 justify-center ">
             <div className="grid  gap-2">
               <div>
@@ -159,35 +132,49 @@ const Cart = () => {
             <div className=" grid justify-end mr-2">
               <h1>${totalprice.toFixed(2)}</h1>
               <h1>
-                $25 <span className="text-red-500">FREE</span>
+                {deliveryCharge === 0 ? (
+                  <span className="text-red-500">FREE</span>
+                ) : (
+                  `$${deliveryCharge.toFixed(2)}`
+                )}
               </h1>
-              <h1 className="text-red-500">$5</h1>
+              <h1>${handlingCharge.toFixed(2)}</h1>
             </div>
           </div>
           <hr className=" text-gray-300" />
           <div>
             <div className=" flex justify-between mx-2">
               <h1 className=" font-semibold">Grand total</h1>
-              <p className=" font-semibold">${totalprice.toFixed(2)}</p>
+              <p className=" font-semibold">${grandTotal.toFixed(2)}</p>
             </div>
-            <h2 className=" mx-2 my-4 text-gray-700">Apply Promo Code</h2>
+            <h2 className=" mx-2 my-4 text-gray-700">
+              Promo codes are not available yet
+            </h2>
             <div className=" flex justify-around gap-x-5 mx-2 my-4">
               <input
-                placeholder="Enter code"
+                placeholder="Unavailable"
                 className=" w-full p-1"
                 type="text"
+                disabled
               />
-              <button className=" border p-1 border-gray-300">Apply</button>
             </div>
-            <div className=" flex justify-center items-center m-auto">
-              {" "}
-              <button className=" w-full  text-amber-50 bg-red-600 p-2 rounded-md">
-                proceed to Checkout
+            <div className="m-auto flex flex-col items-center justify-center">
+              <button
+                type="button"
+                disabled
+                title="Online checkout is not available yet"
+                className="w-full cursor-not-allowed rounded-md bg-gray-400 p-2 text-amber-50"
+              >
+                Checkout unavailable
               </button>
+              <p className="mt-2 text-center text-sm text-gray-500">
+                Online checkout is not connected yet.
+              </p>
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      )}
     </div>
   );
 };
