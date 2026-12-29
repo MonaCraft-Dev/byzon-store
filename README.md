@@ -1,7 +1,7 @@
 🛍️ Byzon | E-commerce Web Application
 
 <p align="center">
-  <a href="https://byzon-store-2kei.vercel.app/">
+  <a href="https://byzon-store.vercel.app/">
     🚀 LIVE DEMO
   </a>
 </p>Overview
