@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { useData } from "../context/useData";
+import { getData } from "../context/DataContext";
 import FilterSection from "./FilterSection";
 import Pagination from "../commponents/pagination";
 import ProductCard from "./ProductCard";
 import Lottie from "lottie-react";
 import notfound from "../assets/empty.json";
 const Products = () => {
-  const { Data, loading, error } = useData();
+  const { Data } = getData();
 
   const [search, setsearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -19,10 +19,8 @@ const Products = () => {
   const pagehandel = (SelectedPage) => {
     setpage(SelectedPage);
   };
-  const handleSearch = (value) => {
-    setsearch(value);
-    setpage(1);
-  };
+
+  const lottie = <Lottie animationData={notfound} classID="w-[500px]" />;
 
   const filterData = Data?.filter(
     (item) =>
@@ -33,27 +31,17 @@ const Products = () => {
   );
   const dynamicPage = Math.ceil(filterData.length / 8);
 
-  if (loading) {
-    return <p className="my-20 text-center" role="status">Loading products...</p>;
-  }
-
-  if (error) {
-    return (
-      <p className="my-20 text-center" role="alert">
-        Products could not be loaded. Please refresh the page to try again.
-      </p>
-    );
-  }
-
   return (
     <div className="">
       {Data?.length > 0 ? (
         <div className="w-full h-full">
           <div className="grid  md:grid-cols-[1fr_2fr] grid-cols-1 lg:grid-cols-[1fr_4fr]">
             <FilterSection
+            
               search={search}
-              setsearch={handleSearch}
+              setsearch={setsearch}
               category={category}
+              setCategory={setCategory}
               price={price}
               setprice={setprice}
               setpage={setpage}
@@ -62,14 +50,13 @@ const Products = () => {
 
             {filterData.length === 0 || page === 0 ? (
               <div>
-                <Lottie animationData={notfound} className="mx-auto w-[300px]" />
-                <p className="text-center">No products match your filters.</p>
+                <div>{lottie}</div>
               </div>
             ) : (
               <div className=" grid grid-cols-2 lg:grid-cols-3  mt-8 w-full  gap-5 ">
-                {filterData.slice(page * 8 - 8, page * 8).map((item) => {
+                {filterData.slice(page * 8 - 8, page * 8).map((item, id) => {
                   return (
-                    <div key={item.id} className=" w-full  h-full  ">
+                    <div key={id} className=" w-full  h-full  ">
                       <ProductCard item={item} />
                     </div>
                   );
@@ -77,18 +64,18 @@ const Products = () => {
               </div>
             )}
           </div>
-          {dynamicPage > 1 && <div className="flex justify-center w-full items-center">
+          <div className="flex justify-center w-full items-center">
             <Pagination
               dynamicPage={dynamicPage}
               pagehandel={pagehandel}
               page={page}
             />
-          </div>}
+          </div>
         </div>
       ) : (
         <div>
           {" "}
-          <Lottie animationData={notfound} className="mx-auto w-[300px]" />
+          <Lottie animationData={notfound} classID="w-[500px]" />
         </div>
       )}
     </div>

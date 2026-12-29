@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { PiMapPinLine } from "react-icons/pi";
 import { MdArrowDropDown } from "react-icons/md";
 import { BsXLg } from "react-icons/bs";
@@ -11,12 +11,13 @@ import {
   UserButton,
 } from "@clerk/clerk-react";
 import IconeMenu from'./IconeMenu'
-import { useCart } from "../context/useCart";
+import { useCart } from "../context/Cartcontext";
 import { TbMenu2 } from "react-icons/tb";
 
 const Navbar = ({ setDropdown, dropdown, hiden, setHiden, location }) => {
+  const navigate = useNavigate();
   const { cartdata } = useCart();
-  const cartItemCount = cartdata.reduce((count, item) => count + item.quantity, 0);
+  console.log(cartdata);
 
   const ToggelDrowbedown = () => {
     setDropdown(!dropdown);
@@ -132,7 +133,7 @@ const Navbar = ({ setDropdown, dropdown, hiden, setHiden, location }) => {
               {" "}
               <PiShoppingCartLight className="h-7 w-7 " />
               <span className=" h-3 w-3 bg-rose-500 text-[8px] text-center  text-amber-50 rounded-full">
-              {cartItemCount}
+              {cartdata.length}
             </span>
             </Link>
             {" "}

@@ -1,30 +1,19 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
-import { DataContextState } from "./data-context";
-
+import { createContext, useContext, useEffect, useState } from "react";
+export const create = createContext();
 const DataContext = ({ children }) => {
   const [Data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
+  const getApi = async () => {
+    try {
+      const res = await axios.get("https://dummyjson.com/products");
+      setData(res.data.products);
+    } catch (error) {
+      console.log(error);
+    }
+  };
   useEffect(() => {
-    const controller = new AbortController();
-
-    axios
-      .get("https://dummyjson.com/products", { signal: controller.signal })
-      .then((res) => setData(res.data.products))
-      .catch((error) => {
-        if (!axios.isCancel(error)) {
-          setError(error);
-          console.error("Unable to load products:", error);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-
-    return () => controller.abort();
-  }, []);
+    getApi();
+  });
 
   const category = (Data, product) => {
     const Apicate = Data.map((item) => {
@@ -34,12 +23,12 @@ const DataContext = ({ children }) => {
   };
   const categoryonlyData = category(Data, "category");
   return (
-    <DataContextState.Provider
-      value={{ Data, categoryonlyData, loading, error }}
-    >
-      {children}
-    </DataContextState.Provider>
+    <div>
+      <create.Provider value={{ Data, categoryonlyData }}>
+        {children}
+      </create.Provider>
+    </div>
   );
 };
-
+export const getData = () => useContext(create);
 export default DataContext;
